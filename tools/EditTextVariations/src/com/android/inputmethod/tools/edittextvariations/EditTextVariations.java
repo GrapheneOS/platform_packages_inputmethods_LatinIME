@@ -267,6 +267,7 @@ public final class EditTextVariations extends Activity implements TextView.OnEdi
             getWindowManager().removeView(mOverlayTextView);
             mOverlayTextView = null;
         }
+        super.onDestroy();
     }
 
     @Override
