@@ -1323,12 +1323,20 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         if (visibleKeyboardView == null || !hasSuggestionStripView()) {
             return;
         }
+        final Window window = getWindow().getWindow();
+        final View inputArea = window.findViewById(android.R.id.inputArea);
+        if (inputArea == null || inputArea.getVisibility() != View.VISIBLE) {
+            return;
+        }
         final int inputHeight = mInputView.getHeight();
-        if (isImeSuppressedByHardwareKeyboard() && !visibleKeyboardView.isShown()) {
+        if (!visibleKeyboardView.isShown() && isImeSuppressedByHardwareKeyboard()) {
             // If there is a hardware keyboard and a visible software keyboard view has been hidden,
             // no visual element will be shown on the screen.
-            outInsets.contentTopInsets = inputHeight;
-            outInsets.visibleTopInsets = inputHeight;
+            final int decorHeight = window.getDecorView().getHeight();
+            outInsets.contentTopInsets = decorHeight;
+            outInsets.visibleTopInsets = decorHeight;
+            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+            outInsets.touchableRegion.setEmpty();
             mInsetsUpdater.setInsets(outInsets);
             return;
         }
@@ -1364,14 +1372,6 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     public void stopShowingInputView() {
         showWindow(false /* showInput */);
-    }
-
-    @Override
-    public boolean onShowInputRequested(final int flags, final boolean configChange) {
-        if (isImeSuppressedByHardwareKeyboard()) {
-            return true;
-        }
-        return super.onShowInputRequested(flags, configChange);
     }
 
     @Override
